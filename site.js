@@ -78,6 +78,24 @@ const topicSelect = document.getElementById("ct-topic");
 const topic = new URLSearchParams(location.search).get("topic");
 if (topicSelect && topic === "website") topicSelect.value = "Website inquiry";
 
+// Contact: tap the QR code to show it full screen; /contact#qr opens straight to it
+const qrFull = document.getElementById("qr-full");
+if (qrFull && qrFull.showModal) {
+  const openQr = () => { if (!qrFull.open) qrFull.showModal(); };
+  const fromQrHash = () => { if (location.hash === "#qr") openQr(); };
+  document.getElementById("qr-open").addEventListener("click", (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    openQr();
+  });
+  qrFull.addEventListener("click", () => qrFull.close());
+  qrFull.addEventListener("close", () => {
+    if (location.hash === "#qr") { try { history.replaceState(null, "", location.pathname + location.search); } catch {} }
+  });
+  addEventListener("hashchange", fromQrHash);
+  fromQrHash();
+}
+
 document.querySelectorAll(".ba").forEach((ba) => {
   const range = ba.querySelector(".ba-range");
   const set = () => ba.style.setProperty("--pos", range.value + "%");
